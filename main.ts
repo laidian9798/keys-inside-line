@@ -74,6 +74,17 @@ function guardSentence(sentence: string): void {
   }
   if (words.some((word) => word.length === 0)) fail("empty word found");
   if (!sentence.startsWith("You had ")) fail("must open by accusing you");
+
+  // Revision guard: a proper sentence opens with a capital letter and
+  // keeps its punctuation clean. Consecutive punctuation (",.") or a
+  // space before the comma/period ("phone , so") would break the calm,
+  // deadpan delivery even if every beat above still matched, so reject
+  // those drifts explicitly instead of relying on the beat checks.
+  if (!/^[A-Z]/.test(sentence)) fail("sentence must start capitalised");
+  if (/[,.!?;:]{2,}/.test(sentence)) {
+    fail("consecutive punctuation found");
+  }
+  if (/\s[,.]/.test(sentence)) fail("space before punctuation found");
 }
 
 async function main(): Promise<void> {
